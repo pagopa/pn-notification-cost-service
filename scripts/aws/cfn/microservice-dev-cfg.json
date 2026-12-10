@@ -1,6 +1,5 @@
 {
   "Parameters" : {
-    "EnableCdcEsmLagAlarms": "true",
     "PnCronAnalyzer": "-",
     "WireTapLogActivation": "false",
     "MountEfs": "false",

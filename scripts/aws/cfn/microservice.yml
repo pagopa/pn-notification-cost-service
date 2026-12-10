@@ -305,22 +305,15 @@ Parameters:
     Description: "Java tool options for the microservice"
     Default: '-Dreactor.netty.ioWorkerCount=50'
 
-  EnableCdcEsmLagAlarms:
-    Type: String
-    Default: 'false'
-    AllowedValues: ['true', 'false']
-  CdcEsmLagThresholdMillis:
+  CdcEsmLagAlarmThresholdMillis:
     Type: Number
-    Default: 3600000
+    Default: 7200000
   CdcEsmLagPeriodSeconds:
     Type: Number
     Default: 60
-  CdcEsmLagEvaluationPeriods:
+  CdcEsmLagAlarmEvaluationPeriods:
     Type: Number
-    Default: 30
-
-Conditions:
-  CreateCdcEsmLagAlarms: !Equals [!Ref EnableCdcEsmLagAlarms, 'true']
+    Default: 1
 
 Resources:
   # PN-Notification-Cost-Service microservice
@@ -526,16 +519,15 @@ Resources:
     # CDC to Cost Event Update
   CostEventUpdateKinesisLagAlarm:
     Type: AWS::CloudFormation::Stack
-    Condition: CreateCdcEsmLagAlarms
     Properties:
       TemplateURL: !Sub "${TemplateBucketBaseUrl}/fragments/esm-alarm.yaml"
       Parameters:
         AlarmName: !Sub "${ProjectName}-CostEventUpdateLambda-Mapping-IteratorAge-Alarm"
         AlarmSNSTopicArn: !Ref AlarmSNSTopicArn
         EventSourceMappingUUID: !Ref CostEventUpdateLambdaKinesisSource
-        LagThresholdMillis: !Ref CdcEsmLagThresholdMillis
+        LagThresholdMillis: !Ref CdcEsmLagAlarmThresholdMillis
         PeriodSeconds: !Ref CdcEsmLagPeriodSeconds
-        EvaluationPeriods: !Ref CdcEsmLagEvaluationPeriods
+        EvaluationPeriods: !Ref CdcEsmLagAlarmEvaluationPeriods
         TreatMissingData: notBreaching
 
   CostEventUpdateLambdaKinesisSource:
